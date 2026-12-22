@@ -58,11 +58,11 @@ function choices(items, key) {
 }
 function kitName() {
   if (state.provider === "gemini") {
-    return state.mode === "easy" ? "Atlas_Cosmosis_3.9.9_Gemini_Easy_Dev_Kit_Rev3.zip" : "Atlas_Cosmosis_3.9.9_Gemini_Advanced_Dev_Kit_Rev3.zip";
+    return state.mode === "easy" ? "Atlas_Cosmosis_3.9.9_Gemini_Easy_Dev_Kit_Rev4.zip" : "Atlas_Cosmosis_3.9.9_Gemini_Advanced_Dev_Kit_Rev4.zip";
   }
-  return "Atlas_Cosmosis_3.9.9_Universal_Dev_Kit_Rev3.zip";
+  return "Atlas_Cosmosis_3.9.9_Universal_Dev_Kit_Rev4.zip";
 }
-const universalFilename = "Atlas_Cosmosis_3.9.9_Universal_Dev_Kit_Rev3.zip";
+const universalFilename = "Atlas_Cosmosis_3.9.9_Universal_Dev_Kit_Rev4.zip";
 let universalCache;
 async function universalKit() {
   if (!universalCache) universalCache = (async () => {
@@ -74,7 +74,7 @@ async function universalKit() {
     const zip = new Blob(parts, { type: "application/zip" });
     const digest = await crypto.subtle.digest("SHA-256", await zip.arrayBuffer());
     const checksum = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
-    if (checksum !== "ab35ed42c8c2ec30f6e902cdf7f4727471068dd8973f5190dd6c07da2c009ea1") throw new Error("Incomplete kit");
+    if (checksum !== "ad23bf0231cc00dcf1117e01dbedb9e0a323454dceb84be1b7ce006e7af13d7e") throw new Error("Incomplete kit");
     return zip;
   })().catch(error => { universalCache = undefined; throw error; });
   return universalCache;
@@ -203,7 +203,7 @@ function renderHandoff() {
   if (state.provider === "gemini") {
     prompt.value += " When requesting source files, give me a complete sentence to paste with my attachments. Include the expedition subject, mode and current step, for example: ‘These are the requested sources for " + state.subject + " in " + mode.title + " mode. Resume the Atlas Cosmosis source check and confirm which files you can read before drafting.’ Never ask for a single-letter reply with attachments. If earlier context is missing, ask me for the latest brief instead of restarting or guessing.";
   }
-  prompt.value += " Before delivery, include a newsroom with five stories, a movement action game and two other distinct games. Use unique wordless scene art for every cabinet and game. Teach foundations with worked examples before extensions. Check reader settings, exits and sound events. Check that the solar system code uses only uppercase letters and digits. Before delivery, check that all ZIP paths are unique when compared case-insensitively. Use one cover filename and match its exact spelling and case in every reference and in Package.json. Verify the final ZIP inventory, sizes and hashes after any rename or removal.";
+  prompt.value += " Before delivery, include a newsroom with five stories, a movement action game and one other distinct subject-specific game. Use unique wordless scene art for every cabinet and game. Teach foundations with worked examples before extensions. Check reader settings, exits and sound events. Check that the solar system code uses only uppercase letters and digits. Before delivery, check that all ZIP paths are unique when compared case-insensitively. Use one cover filename and match its exact spelling and case in every reference and in Package.json. Verify the final ZIP inventory, sizes and hashes after any rename or removal.";
   const copy = element("button", "primary", "Copy opening message");
   copy.type = "button";
   const status = element("div", "status");
