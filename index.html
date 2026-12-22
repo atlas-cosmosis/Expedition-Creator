@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#100d25">
+<title>Create an expedition · Atlas Cosmosis</title>
+<link rel="stylesheet" href="style.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="#top" aria-label="Atlas Cosmosis home">
+    <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
+      <path d="M14 25 16 7 30 20 45 7 49 25" fill="#16112e" stroke="#bd9bff" stroke-width="3" stroke-linejoin="round"/>
+      <circle cx="32" cy="34" r="20" fill="#191538" stroke="#c3a9ff" stroke-width="3"/>
+      <path d="M8 42c-10 11 3 13 25 4s37-22 28-25c-4-2-10 0-15 2" fill="none" stroke="#bfa2ff" stroke-width="3.5" stroke-linecap="round"/>
+      <path d="m32 24 2.5 7 7 2.5-7 2.5-2.5 7-2.5-7-7-2.5 7-2.5Z" fill="#e9ddff"/>
+    </svg>
+    <span>Atlas <strong>Cosmosis</strong></span>
+  </a>
+  <nav aria-label="Site navigation"><a class="current" href="#creator">Create an expedition</a><a href="#guide">How it works</a></nav>
+</header>
+<main id="top">
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="hero-copy">
+      <div class="eyebrow"><span class="spark">✦</span> Expedition creator</div>
+      <h1 id="hero-title">Expand your universe<br>of <span>knowledge.</span></h1>
+      <p>Create an expedition to a solar system no one has explored before. Choose a subject and let your AI help bring its planets to life.</p>
+    </div>
+    <img class="hero-art" src="orbit.svg" alt="" aria-hidden="true">
+  </section>
+  <section class="creator" id="creator" aria-labelledby="step-title">
+    <div class="creator-top">
+      <div><div class="eyebrow">Create your expedition</div><h2 id="step-title" tabindex="-1"></h2></div>
+      <div class="step-count" id="step-count"></div>
+    </div>
+    <ol class="steps" id="steps" aria-label="Creation progress">
+      <li>Subject</li><li>AI provider</li><li>Mode</li><li>Download</li>
+    </ol>
+    <div id="panel"></div>
+    <div class="actions" id="actions"></div>
+  </section>
+  <section class="guide" id="guide">
+    <div class="eyebrow">How it works</div>
+    <h2>From idea to expedition</h2>
+    <div class="guide-grid">
+      <article><span>01</span><h3>Choose your setup</h3><p>Enter your subject, choose an AI and select your level of guidance.</p></article>
+      <article><span>02</span><h3>Build with your AI</h3><p>Download the kit, attach it to a new AI conversation and paste the opening message.</p></article>
+      <article><span>03</span><h3>Install in Atlas</h3><p>Download the finished expedition ZIP. In Atlas Cosmosis, open Supply Station and select Install expedition.</p></article>
+    </div>
+  </section>
+</main>
+<footer>Atlas Cosmosis <span>Explore at your own pace.</span></footer>
+</body>
+</html>
