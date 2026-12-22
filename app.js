@@ -74,7 +74,7 @@ async function universalKit() {
     const zip = new Blob(parts, { type: "application/zip" });
     const digest = await crypto.subtle.digest("SHA-256", await zip.arrayBuffer());
     const checksum = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
-    if (checksum !== "809c2bf44dc946aa91c918c844bc99b646ad0c354b64ebdefae6526056fa0b20") throw new Error("Incomplete kit");
+    if (checksum !== "786595728cb4f45d3d3b41185e53884c4ee4779887818f3c8356d33a9abca8ff") throw new Error("Incomplete kit");
     return zip;
   })().catch(error => { universalCache = undefined; throw error; });
   return universalCache;
