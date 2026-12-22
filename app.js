@@ -133,6 +133,10 @@ function renderHandoff() {
   prompt.readOnly = true;
   const file = state.provider === "gemini" ? "START_" + state.mode.toUpperCase() + ".txt" : "Prompts/START_" + state.mode.toUpperCase() + ".txt";
   prompt.value = "Read " + file + " in the attached Atlas Cosmosis development kit. My expedition subject is " + JSON.stringify(state.subject) + ". Follow " + mode.title + " mode. Ask me one remaining question at a time, using multiple-choice options where practical. Check source needs and request any uploads before building the expedition.";
+  if (state.provider === "gemini") {
+    prompt.value += " When requesting source files, give me a complete sentence to paste with my attachments. Include the expedition subject, mode and current step, for example: ‘These are the requested sources for " + state.subject + " in " + mode.title + " mode. Resume the Atlas Cosmosis source check and confirm which files you can read before drafting.’ Never ask for a single-letter reply with attachments. If earlier context is missing, ask me for the latest brief instead of restarting or guessing.";
+  }
+  prompt.value += " Before delivery, check that all ZIP paths are unique when compared case-insensitively. Use one cover filename and match its exact spelling and case in every reference and in Package.json. Verify the final ZIP inventory, sizes and hashes after any rename or removal.";
   const copy = element("button", "primary", "Copy opening message");
   copy.type = "button";
   const status = element("div", "status");
