@@ -58,15 +58,15 @@ function choices(items, key) {
 }
 function kitName() {
   if (state.provider === "gemini") {
-    return state.mode === "easy" ? "Atlas_Cosmosis_3.9.9_Gemini_Easy_Dev_Kit_Rev4.zip" : "Atlas_Cosmosis_3.9.9_Gemini_Advanced_Dev_Kit_Rev4.zip";
+    return state.mode === "easy" ? "Atlas_Cosmosis_3.9.9_Gemini_Easy_Dev_Kit_Rev5.zip" : "Atlas_Cosmosis_3.9.9_Gemini_Advanced_Dev_Kit_Rev5.zip";
   }
-  return "Atlas_Cosmosis_3.9.9_Universal_Dev_Kit_Rev4.zip";
+  return "Atlas_Cosmosis_3.9.9_Universal_Dev_Kit_Rev5.zip";
 }
-const universalFilename = "Atlas_Cosmosis_3.9.9_Universal_Dev_Kit_Rev4.zip";
+const universalFilename = "Atlas_Cosmosis_3.9.9_Universal_Dev_Kit_Rev5.zip";
 let universalCache;
 async function universalKit() {
   if (!universalCache) universalCache = (async () => {
-    const parts = await Promise.all([1, 2].map(async number => {
+    const parts = await Promise.all([1, 2, 3, 4, 5].map(async number => {
       const response = await fetch("kits/" + universalFilename + ".part" + number);
       if (!response.ok) throw new Error("Missing kit file");
       return response.arrayBuffer();
@@ -74,7 +74,7 @@ async function universalKit() {
     const zip = new Blob(parts, { type: "application/zip" });
     const digest = await crypto.subtle.digest("SHA-256", await zip.arrayBuffer());
     const checksum = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
-    if (checksum !== "ad23bf0231cc00dcf1117e01dbedb9e0a323454dceb84be1b7ce006e7af13d7e") throw new Error("Incomplete kit");
+    if (checksum !== "809c2bf44dc946aa91c918c844bc99b646ad0c354b64ebdefae6526056fa0b20") throw new Error("Incomplete kit");
     return zip;
   })().catch(error => { universalCache = undefined; throw error; });
   return universalCache;
@@ -199,11 +199,11 @@ function renderHandoff() {
   prompt.id = "prompt";
   prompt.readOnly = true;
   const file = state.provider === "gemini" ? "START_" + state.mode.toUpperCase() + ".txt" : "Prompts/START_" + state.mode.toUpperCase() + ".txt";
-  prompt.value = "Read " + file + " and the authoring guide in the attached Atlas Cosmosis development kit. Follow the teaching and game contract. My expedition subject is " + JSON.stringify(state.subject) + ". Follow " + mode.title + " mode. Ask me one remaining question at a time, using multiple-choice options where practical. Check source needs and request any uploads before building the expedition.";
+  prompt.value = "Read " + file + (state.provider === "gemini" ? " and AUTHORING_GUIDE.md" : " and README.md") + " in the attached Atlas Cosmosis development kit. Follow the teaching and game contract. My expedition subject is " + JSON.stringify(state.subject) + ". Follow " + mode.title + " mode. Ask me one remaining question at a time, using multiple-choice options where practical. Check source needs and request any uploads before building the expedition.";
   if (state.provider === "gemini") {
     prompt.value += " When requesting source files, give me a complete sentence to paste with my attachments. Include the expedition subject, mode and current step, for example: ‘These are the requested sources for " + state.subject + " in " + mode.title + " mode. Resume the Atlas Cosmosis source check and confirm which files you can read before drafting.’ Never ask for a single-letter reply with attachments. If earlier context is missing, ask me for the latest brief instead of restarting or guessing.";
   }
-  prompt.value += " Before delivery, include a newsroom with five stories, a movement action game and one other distinct subject-specific game. Use unique wordless scene art for every cabinet and game. Teach foundations with worked examples before extensions. Check reader settings, exits and sound events. Check that the solar system code uses only uppercase letters and digits. Before delivery, check that all ZIP paths are unique when compared case-insensitively. Use one cover filename and match its exact spelling and case in every reference and in Package.json. Verify the final ZIP inventory, sizes and hashes after any rename or removal.";
+  prompt.value += " Before delivery, include a newsroom with five stories, a movement action game and one other distinct subject-specific game. Use unique wordless scene art for every cabinet and game. Teach foundations with worked examples before extensions. Require two to six meaningful learning checkpoints on each action map and distinct Learn more explanations for lessons. Check reader settings, exits and sound events. Check that the solar system code uses only uppercase letters and digits. Before delivery, check that all ZIP paths are unique when compared case-insensitively. Use one cover filename and match its exact spelling and case in every reference and in Package.json. Verify the final ZIP inventory, sizes and hashes after any rename or removal.";
   const copy = element("button", "primary", "Copy opening message");
   copy.type = "button";
   const status = element("div", "status");

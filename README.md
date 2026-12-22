@@ -19,6 +19,9 @@ Use relative paths so the site works under /Expedition-Creator/. When replacing
 a kit, update its filename in app.js in the same commit. Verify all six
 provider and mode combinations before publishing.
 
-Revision 4 requires three exclusive games: CWN, an action game and one
+Revision 5 requires three exclusive games: CWN, an action game and one
 additional subject-specific game. The site extracts
 the Starter from the verified Universal kit locally in the browser.
+
+Revision 5 also adds fuller lesson explanations and the matching starter
+with compact navigation and Supply Station support.
