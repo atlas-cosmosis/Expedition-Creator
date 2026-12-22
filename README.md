@@ -18,3 +18,7 @@ publish automatically. Check Actions for deployment status.
 Use relative paths so the site works under /Expedition-Creator/. When replacing
 a kit, update its filename in app.js in the same commit. Verify all six
 provider and mode combinations before publishing.
+
+Revision 3 adds a teaching sequence and game contract, unique game scenes,
+required action gameplay, and a matching Starter download. The site extracts
+the Starter from the verified Universal kit locally in the browser.

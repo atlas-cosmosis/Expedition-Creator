@@ -58,9 +58,67 @@ function choices(items, key) {
 }
 function kitName() {
   if (state.provider === "gemini") {
-    return state.mode === "easy" ? "Atlas_Cosmosis_3.9.9_Gemini_Easy_Dev_Kit_Updated.zip" : "Atlas_Cosmosis_3.9.9_Gemini_Advanced_Dev_Kit.zip";
+    return state.mode === "easy" ? "Atlas_Cosmosis_3.9.9_Gemini_Easy_Dev_Kit_Rev3.zip" : "Atlas_Cosmosis_3.9.9_Gemini_Advanced_Dev_Kit_Rev3.zip";
   }
-  return "Atlas_Cosmosis_3.9.9_Universal_Dev_Kit_Updated.zip";
+  return "Atlas_Cosmosis_3.9.9_Universal_Dev_Kit_Rev3.zip";
+}
+const universalFilename = "Atlas_Cosmosis_3.9.9_Universal_Dev_Kit_Rev3.zip";
+let universalCache;
+async function universalKit() {
+  if (!universalCache) universalCache = (async () => {
+    const parts = await Promise.all([1, 2].map(async number => {
+      const response = await fetch("kits/" + universalFilename + ".part" + number);
+      if (!response.ok) throw new Error("Missing kit file");
+      return response.arrayBuffer();
+    }));
+    const zip = new Blob(parts, { type: "application/zip" });
+    const digest = await crypto.subtle.digest("SHA-256", await zip.arrayBuffer());
+    const checksum = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
+    if (checksum !== "ab35ed42c8c2ec30f6e902cdf7f4727471068dd8973f5190dd6c07da2c009ea1") throw new Error("Incomplete kit");
+    return zip;
+  })().catch(error => { universalCache = undefined; throw error; });
+  return universalCache;
+}
+function saveBlob(blob, filename) {
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = filename;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+}
+async function starterFromKit() {
+  const bytes = new Uint8Array(await (await universalKit()).arrayBuffer());
+  const view = new DataView(bytes.buffer);
+  const decoder = new TextDecoder();
+  let end = bytes.length - 22;
+  while (end >= Math.max(0, bytes.length - 65557) && view.getUint32(end, true) !== 0x06054b50) end--;
+  if (end < Math.max(0, bytes.length - 65557)) throw new Error("Invalid ZIP");
+  let pos = view.getUint32(end + 16, true);
+  const count = view.getUint16(end + 10, true);
+  const wanted = "Atlas_Cosmosis_3.9.9_Universal_Dev_Kit/Atlas_Cosmosis_3.9.9_Community_Starter.zip";
+  for (let i = 0; i < count; i++) {
+    if (view.getUint32(pos, true) !== 0x02014b50) throw new Error("Invalid directory");
+    const method = view.getUint16(pos + 10, true);
+    const size = view.getUint32(pos + 20, true);
+    const nameLength = view.getUint16(pos + 28, true);
+    const extra = view.getUint16(pos + 30, true);
+    const comment = view.getUint16(pos + 32, true);
+    const local = view.getUint32(pos + 42, true);
+    const name = decoder.decode(bytes.subarray(pos + 46, pos + 46 + nameLength));
+    if (name === wanted) {
+      if (view.getUint32(local, true) !== 0x04034b50) throw new Error("Invalid entry");
+      const offset = local + 30 + view.getUint16(local + 26, true) + view.getUint16(local + 28, true);
+      const compressed = bytes.subarray(offset, offset + size);
+      if (method === 0) return new Blob([compressed], { type: "application/zip" });
+      if (method !== 8 || typeof DecompressionStream === "undefined") throw new Error("Unsupported browser");
+      const stream = new Blob([compressed]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+      return new Response(stream).blob();
+    }
+    pos += 46 + nameLength + extra + comment;
+  }
+  throw new Error("Starter missing");
 }
 function renderHandoff() {
   const provider = providers.find(item => item.id === state.provider);
@@ -90,15 +148,7 @@ function renderHandoff() {
       download.disabled = true;
       progress.textContent = "Preparing your download…";
       try {
-        const parts = await Promise.all([1, 2].map(async number => {
-          const response = await fetch("kits/" + filename + ".part" + number);
-          if (!response.ok) throw new Error("Missing kit file");
-          return response.arrayBuffer();
-        }));
-        const zip = new Blob(parts, { type: "application/zip" });
-        const digest = await crypto.subtle.digest("SHA-256", await zip.arrayBuffer());
-        const checksum = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
-        if (checksum !== "17d91f04cfcdf7ac8c5e28a3cf4f5afb24d0b26cc01642627fc5de79d94ff16a") throw new Error("Incomplete kit");
+        const zip = await universalKit();
         const link = document.createElement("a");
         link.href = URL.createObjectURL(zip);
         link.download = filename;
@@ -116,6 +166,23 @@ function renderHandoff() {
     downloads.append(download, progress);
   }
   handoff.append(downloads);
+  const starter = element("button", "", "Download matching Atlas Starter");
+  const starterStatus = element("span", "status");
+  starterStatus.setAttribute("role", "status");
+  starter.addEventListener("click", async () => {
+    starter.disabled = true;
+    starterStatus.textContent = "Preparing Starter…";
+    try {
+      saveBlob(await starterFromKit(), "Atlas_Cosmosis_3.9.9_Community_Starter.zip");
+      starterStatus.textContent = "Starter download started.";
+    } catch {
+      starterStatus.textContent = "Download failed. Try again, or download the Universal kit and extract the Starter inside it.";
+    } finally { starter.disabled = false; }
+  });
+  const starterRow = element("div", "handoff-buttons");
+  starterRow.append(starter, starterStatus);
+  handoff.append(starterRow);
+
   handoff.append(element("h3", "", "Start your AI conversation"));
   const instructions = element("ol");
   [
@@ -132,11 +199,11 @@ function renderHandoff() {
   prompt.id = "prompt";
   prompt.readOnly = true;
   const file = state.provider === "gemini" ? "START_" + state.mode.toUpperCase() + ".txt" : "Prompts/START_" + state.mode.toUpperCase() + ".txt";
-  prompt.value = "Read " + file + " in the attached Atlas Cosmosis development kit. My expedition subject is " + JSON.stringify(state.subject) + ". Follow " + mode.title + " mode. Ask me one remaining question at a time, using multiple-choice options where practical. Check source needs and request any uploads before building the expedition.";
+  prompt.value = "Read " + file + " and the authoring guide in the attached Atlas Cosmosis development kit. Follow the teaching and game contract. My expedition subject is " + JSON.stringify(state.subject) + ". Follow " + mode.title + " mode. Ask me one remaining question at a time, using multiple-choice options where practical. Check source needs and request any uploads before building the expedition.";
   if (state.provider === "gemini") {
     prompt.value += " When requesting source files, give me a complete sentence to paste with my attachments. Include the expedition subject, mode and current step, for example: ‘These are the requested sources for " + state.subject + " in " + mode.title + " mode. Resume the Atlas Cosmosis source check and confirm which files you can read before drafting.’ Never ask for a single-letter reply with attachments. If earlier context is missing, ask me for the latest brief instead of restarting or guessing.";
   }
-  prompt.value += " Before delivery, check that all ZIP paths are unique when compared case-insensitively. Use one cover filename and match its exact spelling and case in every reference and in Package.json. Verify the final ZIP inventory, sizes and hashes after any rename or removal.";
+  prompt.value += " Before delivery, include a newsroom with five stories, a movement action game and two other distinct games. Use unique wordless scene art for every cabinet and game. Teach foundations with worked examples before extensions. Check reader settings, exits and sound events. Check that the solar system code uses only uppercase letters and digits. Before delivery, check that all ZIP paths are unique when compared case-insensitively. Use one cover filename and match its exact spelling and case in every reference and in Package.json. Verify the final ZIP inventory, sizes and hashes after any rename or removal.";
   const copy = element("button", "primary", "Copy opening message");
   copy.type = "button";
   const status = element("div", "status");
